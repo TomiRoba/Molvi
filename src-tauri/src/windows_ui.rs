@@ -1,9 +1,10 @@
 //! Окна и значок в трее.
 use crate::{mark, sys};
-use std::sync::Mutex;
+use std::path::PathBuf;
+use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{App, AppHandle, LogicalSize, Manager, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
+use tauri::{App, AppHandle, LogicalSize, Manager, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
 const ISLAND: (f64, f64) = (480.0, 170.0);
 const MIXER_W: f64 = 380.0;
@@ -56,6 +57,7 @@ pub fn open_main(app: &AppHandle) {
             return;
         }
         let w = WebviewWindowBuilder::new(&app, "main", WebviewUrl::App("index.html".into()))
+            .data_directory(web_data())
             .title(&app.package_info().name)
             .inner_size(400.0, 620.0)
             .resizable(false)
@@ -74,8 +76,39 @@ pub fn open_main(app: &AppHandle) {
     });
 }
 
+/// Папка WebView2 для всех окон этого запуска.
+static WEB_DATA: OnceLock<PathBuf> = OnceLock::new();
+
+fn web_data() -> PathBuf {
+    WEB_DATA.get().cloned().unwrap_or_default()
+}
+
+/// Первое окно. После сбоя или быстрого перезапуска зависший WebView2 прежней копии держит свою папку
+/// и отвечает «ресурс занят», тогда берём соседнюю: ценного в них нет, всё своё программа хранит отдельно.
 pub fn island(app: &App) -> tauri::Result<()> {
+    let root = app.path().app_local_data_dir()?;
+    let _ = std::fs::remove_dir_all(root.join("EBWebView")); // папка версии 0.1.0
+    let mut n = 0;
+    loop {
+        let dir = root.join(format!("web{n}"));
+        match island_in(app, dir.clone()) {
+            Ok(()) => {
+                let _ = WEB_DATA.set(dir);
+                return Ok(());
+            }
+            Err(e) if n == 4 => return Err(e),
+            Err(_e) => {
+                #[cfg(feature = "testwav")]
+                eprintln!("web{n}: {_e}");
+                n += 1;
+            }
+        }
+    }
+}
+
+fn island_in(app: &App, data: PathBuf) -> tauri::Result<()> {
     let w = WebviewWindowBuilder::new(app, "island", WebviewUrl::App("island.html".into()))
+        .data_directory(data)
         .title(&app.package_info().name)
         .inner_size(ISLAND.0, ISLAND.1)
         .resizable(false)
@@ -109,7 +142,7 @@ pub fn toggle_mixer(app: &AppHandle, at: PhysicalPosition<f64>) {
     {
         let mut m = MIXER.lock().unwrap();
         // щелчок по значку уже увёл фокус и закрыл микшер: второй раз не открываем
-        if m.1.is_some_and(|t| t.elapsed() < Duration::from_millis(300)) {
+        if m.1.is_some_and(|t| t.elapsed() < Duration::from_millis(500)) {
             return;
         }
         m.0 = at;
@@ -120,6 +153,7 @@ pub fn toggle_mixer(app: &AppHandle, at: PhysicalPosition<f64>) {
             return;
         }
         let Ok(w) = WebviewWindowBuilder::new(&app, "mixer", WebviewUrl::App("mixer.html".into()))
+            .data_directory(web_data())
             .title("Громкость")
             .inner_size(MIXER_W, 300.0)
             .resizable(false)
@@ -133,14 +167,38 @@ pub fn toggle_mixer(app: &AppHandle, at: PhysicalPosition<f64>) {
             return;
         };
         round(&w);
-        let w2 = w.clone();
-        w.on_window_event(move |e| {
-            if let WindowEvent::Focused(false) = e {
-                MIXER.lock().unwrap().1 = Some(Instant::now());
-                let _ = w2.destroy();
-            }
-        });
+        close_when_left(&w);
     });
+}
+
+/// Закрывает микшер, когда щёлкнули мимо или перешли в другое окно. На события фокуса полагаться
+/// нельзя: Windows присылает «фокус потерян» и тогда, когда он переходит внутрь самого окна.
+fn close_when_left(w: &WebviewWindow) {
+    use windows::Win32::Foundation::{POINT, RECT};
+    use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON, VK_RBUTTON};
+    use windows::Win32::UI::WindowsAndMessaging::{GetCursorPos, GetForegroundWindow, GetWindowRect};
+    let Ok(h) = w.hwnd() else { return };
+    let h = windows::Win32::Foundation::HWND(h.0);
+    let mut was_active = false;
+    while w.app_handle().get_webview_window("mixer").is_some() {
+        std::thread::sleep(Duration::from_millis(40));
+        if !w.is_visible().unwrap_or(false) {
+            continue; // страница ещё загружается
+        }
+        let (mut c, mut r) = (POINT::default(), RECT::default());
+        let (active, pressed) = unsafe {
+            let _ = GetCursorPos(&mut c);
+            let _ = GetWindowRect(h, &mut r);
+            (GetForegroundWindow() == h, GetAsyncKeyState(VK_LBUTTON.0 as i32) < 0 || GetAsyncKeyState(VK_RBUTTON.0 as i32) < 0)
+        };
+        let outside = c.x < r.left || c.x >= r.right || c.y < r.top || c.y >= r.bottom;
+        if (pressed && outside) || (was_active && !active) {
+            MIXER.lock().unwrap().1 = Some(Instant::now());
+            let _ = w.destroy();
+            return;
+        }
+        was_active |= active;
+    }
 }
 
 /// Высоту знает страница: подгоняем окно и ставим над значком, у края рабочей области.

@@ -192,7 +192,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-## bitflags 1.3.2 (MIT/Apache-2.0), bitflags 2.13.3 (MIT OR Apache-2.0), glob 0.3.4 (MIT OR Apache-2.0), log 0.4.35 (MIT OR Apache-2.0), regex 1.13.2 (MIT OR Apache-2.0), regex-automata 0.4.19 (MIT OR Apache-2.0), regex-syntax 0.8.12 (MIT OR Apache-2.0)
+## bitflags 2.13.3 (MIT OR Apache-2.0), bitflags 1.3.2 (MIT/Apache-2.0), glob 0.3.4 (MIT OR Apache-2.0), log 0.4.35 (MIT OR Apache-2.0), regex 1.13.2 (MIT OR Apache-2.0), regex-automata 0.4.19 (MIT OR Apache-2.0), regex-syntax 0.8.12 (MIT OR Apache-2.0)
 
 ```
 Copyright (c) 2014 The Rust Project Developers
@@ -2061,7 +2061,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## hashbrown 0.12.3 (MIT OR Apache-2.0), hashbrown 0.17.2 (MIT OR Apache-2.0)
+## hashbrown 0.17.2 (MIT OR Apache-2.0), hashbrown 0.12.3 (MIT OR Apache-2.0)
 
 ```
 Copyright (c) 2016 Amanieu d'Antras
@@ -2618,7 +2618,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## keyboard-types 0.7.0 (MIT OR Apache-2.0), keyboard-types 0.8.3 (MIT OR Apache-2.0)
+## keyboard-types 0.8.3 (MIT OR Apache-2.0), keyboard-types 0.7.0 (MIT OR Apache-2.0)
 
 ```
 Copyright (c) 2017 Pyfisch
@@ -5097,7 +5097,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## windows 0.62.2 (MIT OR Apache-2.0), windows 0.61.3 (MIT OR Apache-2.0), windows-collections 0.2.0 (MIT OR Apache-2.0), windows-collections 0.3.2 (MIT OR Apache-2.0), windows-core 0.61.2 (MIT OR Apache-2.0), windows-core 0.62.2 (MIT OR Apache-2.0), windows-future 0.2.1 (MIT OR Apache-2.0), windows-future 0.3.2 (MIT OR Apache-2.0), windows-implement 0.60.2 (MIT OR Apache-2.0), windows-interface 0.59.3 (MIT OR Apache-2.0), windows-link 0.1.3 (MIT OR Apache-2.0), windows-link 0.2.1 (MIT OR Apache-2.0), windows-link 0.101.0 (MIT OR Apache-2.0), windows-numerics 0.3.1 (MIT OR Apache-2.0), windows-numerics 0.2.0 (MIT OR Apache-2.0), windows-result 0.3.4 (MIT OR Apache-2.0), windows-result 0.4.1 (MIT OR Apache-2.0), windows-strings 0.4.2 (MIT OR Apache-2.0), windows-strings 0.5.1 (MIT OR Apache-2.0), windows-sys 0.59.0 (MIT OR Apache-2.0), windows-sys 0.101.0 (MIT OR Apache-2.0), windows-sys 0.61.2 (MIT OR Apache-2.0), windows-targets 0.52.6 (MIT OR Apache-2.0), windows-threading 0.1.0 (MIT OR Apache-2.0), windows-threading 0.2.1 (MIT OR Apache-2.0), windows-version 0.1.7 (MIT OR Apache-2.0), windows_x86_64_gnu 0.52.6 (MIT OR Apache-2.0)
+## windows 0.61.3 (MIT OR Apache-2.0), windows 0.62.2 (MIT OR Apache-2.0), windows-collections 0.3.2 (MIT OR Apache-2.0), windows-collections 0.2.0 (MIT OR Apache-2.0), windows-core 0.61.2 (MIT OR Apache-2.0), windows-core 0.62.2 (MIT OR Apache-2.0), windows-future 0.3.2 (MIT OR Apache-2.0), windows-future 0.2.1 (MIT OR Apache-2.0), windows-implement 0.60.2 (MIT OR Apache-2.0), windows-interface 0.59.3 (MIT OR Apache-2.0), windows-link 0.101.0 (MIT OR Apache-2.0), windows-link 0.2.1 (MIT OR Apache-2.0), windows-link 0.1.3 (MIT OR Apache-2.0), windows-numerics 0.3.1 (MIT OR Apache-2.0), windows-numerics 0.2.0 (MIT OR Apache-2.0), windows-result 0.3.4 (MIT OR Apache-2.0), windows-result 0.4.1 (MIT OR Apache-2.0), windows-strings 0.5.1 (MIT OR Apache-2.0), windows-strings 0.4.2 (MIT OR Apache-2.0), windows-sys 0.61.2 (MIT OR Apache-2.0), windows-sys 0.101.0 (MIT OR Apache-2.0), windows-sys 0.59.0 (MIT OR Apache-2.0), windows-targets 0.52.6 (MIT OR Apache-2.0), windows-threading 0.2.1 (MIT OR Apache-2.0), windows-threading 0.1.0 (MIT OR Apache-2.0), windows-version 0.1.7 (MIT OR Apache-2.0), windows_x86_64_gnu 0.52.6 (MIT OR Apache-2.0)
 
 ```
 MIT License

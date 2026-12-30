@@ -81,7 +81,7 @@ $('tabs').onclick = e => {
   $('setup').hidden = tab !== 'setup'
   stopWaiting()
 }
-$('close').onclick = () => window.close()
+$('close').onclick = () => invoke('close_window')
 $('clear').onclick = () => invoke('forget', { id: null })
 $('mic').onchange = e => invoke('set_mic', { id: e.target.value || null })
 $('autostart').onchange = e => invoke('set_autostart', { on: e.target.checked }).catch(() => refresh())

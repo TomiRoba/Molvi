@@ -99,5 +99,5 @@ async function loop() {
 loop()
 $('open').onclick = () => invoke('open_main')
 $('quit').onclick = () => invoke('quit')
-addEventListener('keydown', e => { if (e.key === 'Escape') window.close() })
+addEventListener('keydown', e => { if (e.key === 'Escape') invoke('close_window') })
 addEventListener('contextmenu', e => e.preventDefault())

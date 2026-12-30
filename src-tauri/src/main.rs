@@ -618,6 +618,12 @@ fn open_main(app: AppHandle) {
     windows_ui::open_main(&app);
 }
 
+/// window.close() в странице закрывает только страницу, а окно остаётся чёрным.
+#[tauri::command(async)]
+fn close_window(window: tauri::WebviewWindow) -> Res<()> {
+    window.destroy().map_err(text_err)
+}
+
 #[tauri::command]
 fn quit(app: AppHandle) {
     app.exit(0);
@@ -694,7 +700,7 @@ fn main() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             state, set_hotkey, capture_hotkey, set_mic, set_autostart, set_auto_update, copy, forget, pack_download, pack_delete,
-            pack_decline, mixer_state, mixer_set, mixer_default, mixer_icon, mixer_fit, open_main, quit, check_update, install_update
+            pack_decline, mixer_state, mixer_set, mixer_default, mixer_icon, mixer_fit, open_main, close_window, quit, check_update, install_update
         ])
         .setup(move |app| {
             let data = app.path().app_data_dir()?;
@@ -727,6 +733,21 @@ fn main() {
             #[cfg(feature = "testwav")]
             if std::env::var("MOLVI_TEST_MIXER").is_ok() {
                 windows_ui::toggle_mixer(app.handle(), tauri::PhysicalPosition::new(1800.0, 1050.0));
+            }
+            #[cfg(feature = "testwav")]
+            if std::env::var("MOLVI_TEST_CLOSE").is_ok() {
+                let h = app.handle().clone();
+                std::thread::spawn(move || {
+                    for round in 1..=3 {
+                        windows_ui::open_main(&h);
+                        std::thread::sleep(Duration::from_secs(2));
+                        let w = h.get_webview_window("main").expect("окно не открылось");
+                        let title = w.title();
+                        let _ = w.eval("document.getElementById('close').click()");
+                        std::thread::sleep(Duration::from_millis(700));
+                        eprintln!("round {round}: opened {title:?}, closed {}", h.get_webview_window("main").is_none());
+                    }
+                });
             }
             if !hidden {
                 windows_ui::open_main(app.handle());

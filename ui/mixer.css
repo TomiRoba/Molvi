@@ -1,6 +1,8 @@
-body { overflow-y: auto; scrollbar-width: none; }
-#all { padding: 6px 0 12px; animation: in .22s var(--out); }
-@keyframes in { from { opacity: 0; transform: translateY(10px); } }
+/* без перехода полоска уровня дёргается: новые данные приходят 11 раз в секунду */
+@property --p { syntax: "<percentage>"; inherits: true; initial-value: 0%; }
+body { overflow: hidden; }
+body.tall { overflow-y: auto; scrollbar-width: none; }
+#all { padding: 6px 0 12px; }
 .dev { padding: 10px 16px 8px; border-bottom: 1px solid var(--line); }
 .dev h2 { font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 12px; height: 28px; }
 .dev h2 span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -19,7 +21,7 @@ body { overflow-y: auto; scrollbar-width: none; }
 .off .mute::after { transform: rotate(-45deg); }
 .off :is(img, svg) { opacity: .45; }
 .off :is(input, output, small) { opacity: .45; }
-input { appearance: none; display: block; width: 100%; height: 20px; background: none; margin: 0; }
+input { transition: --p .11s linear; appearance: none; display: block; width: 100%; height: 20px; background: none; margin: 0; }
 input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, #fff var(--p, 0%), #ffffff85 var(--p, 0%) var(--v), #ffffff29 var(--v)); }
 input::-webkit-slider-thumb { appearance: none; width: 8px; height: 18px; margin-top: -7px; border-radius: 4px; background: #fff; transition: transform .16s var(--out); }
 input:hover::-webkit-slider-thumb { transform: scaleY(1.12); }

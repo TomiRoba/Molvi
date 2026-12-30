@@ -2,6 +2,7 @@ const { invoke } = window.__TAURI__.core
 const $ = id => document.getElementById(id)
 const SPEAKER = '<svg viewBox="0 0 20 20"><path d="M3 8v4h3l4 3.5v-11L6 8zM13 7.5a3.5 3.5 0 0 1 0 5M15.3 5a7 7 0 0 1 0 10"/></svg>'
 const icons = {}
+const waits = []
 const lines = new Map()
 let held = null
 
@@ -17,9 +18,9 @@ function line(device, app, name) {
   if (app === null) small.remove()
   mute.setAttribute('aria-label', `Выключить звук: ${name}`)
   input.setAttribute('aria-label', `Громкость: ${name}`)
-  if (app) (icons[app] ??= invoke('mixer_icon', { path: app })).then(src => {
+  if (app) waits.push((icons[app] ??= invoke('mixer_icon', { path: app })).then(src => {
     if (src) mute.replaceChildren(Object.assign(new Image(), { src, alt: '' }))
-  })
+  }))
   const set = v => {
     input.value = v
     show(+input.value, l.muted && +input.value === 0)
@@ -80,9 +81,13 @@ function place(parent, nodes) {
   while (parent.children.length > nodes.length) parent.lastElementChild.remove()
 }
 
+const order = []
 let height = 0
 async function tick() {
   const list = await invoke('mixer_state')
+  // порядок, с которым окно открылось, не меняем: иначе «Сделать основным» переставит всё под рукой
+  for (const d of list) if (!order.includes(d.id)) order.push(d.id)
+  list.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
   place($('devices'), list.map(d => {
     const b = box(d)
     const rows = [[line(d.id, null, d.name), d], ...d.apps.map(a => [line(d.id, a.key, a.name), a])]
@@ -90,13 +95,26 @@ async function tick() {
     return b
   }))
   const h = $('all').offsetHeight
-  if (h !== height) invoke('mixer_fit', { height: height = h })
+  if (h === height) return
+  height = h
+  await invoke('mixer_fit', { height })
+  document.body.classList.toggle('tall', h > innerHeight + 1)
 }
 async function loop() {
   await tick().catch(() => {})
   setTimeout(loop, 90)
 }
-loop()
+const pause = ms => new Promise(r => setTimeout(r, ms))
+const frame = () => Promise.race([new Promise(requestAnimationFrame), pause(100)])
+async function start() {
+  await tick().catch(() => {})
+  await Promise.race([Promise.allSettled(waits), pause(500)])
+  await Promise.all([...document.images].map(i => i.decode().catch(() => {})))
+  await frame(); await frame(); await pause(30) // кадр дошёл до экрана
+  await invoke('mixer_ready')
+  loop()
+}
+start()
 $('open').onclick = () => invoke('open_main')
 $('quit').onclick = () => invoke('quit')
 addEventListener('keydown', e => { if (e.key === 'Escape') invoke('close_window') })

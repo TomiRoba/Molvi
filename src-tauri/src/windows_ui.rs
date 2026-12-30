@@ -1,13 +1,21 @@
 //! Окна и значок в трее.
 use crate::{mark, sys};
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{App, AppHandle, LogicalSize, Manager, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use tauri::{App, AppHandle, LogicalSize, Manager, PhysicalPosition, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
 const ISLAND: (f64, f64) = (480.0, 170.0);
 const MIXER_W: f64 = 380.0;
+
+/// Первые три отключает сам Tauri. Последнее нужно, чтобы страница рисовалась и в спрятанном окне.
+/// У всех окон должно быть одинаково: у них общая папка WebView2.
+const BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,CalculateNativeWinOcclusion";
+
+/// Микшер уже виден человеку.
+static READY: AtomicBool = AtomicBool::new(false);
 
 /// Середина значка в трее и время последнего закрытия микшера.
 static MIXER: Mutex<(PhysicalPosition<f64>, Option<Instant>)> = Mutex::new((PhysicalPosition::new(0.0, 0.0), None));
@@ -58,6 +66,7 @@ pub fn open_main(app: &AppHandle) {
         }
         let w = WebviewWindowBuilder::new(&app, "main", WebviewUrl::App("index.html".into()))
             .data_directory(web_data())
+            .additional_browser_args(BROWSER_ARGS)
             .title(&app.package_info().name)
             .inner_size(400.0, 620.0)
             .resizable(false)
@@ -109,6 +118,7 @@ pub fn island(app: &App) -> tauri::Result<()> {
 fn island_in(app: &App, data: PathBuf) -> tauri::Result<()> {
     let w = WebviewWindowBuilder::new(app, "island", WebviewUrl::App("island.html".into()))
         .data_directory(data)
+        .additional_browser_args(BROWSER_ARGS)
         .title(&app.package_info().name)
         .inner_size(ISLAND.0, ISLAND.1)
         .resizable(false)
@@ -154,7 +164,9 @@ pub fn toggle_mixer(app: &AppHandle, at: PhysicalPosition<f64>) {
         }
         let Ok(w) = WebviewWindowBuilder::new(&app, "mixer", WebviewUrl::App("mixer.html".into()))
             .data_directory(web_data())
+            .additional_browser_args(BROWSER_ARGS)
             .title("Громкость")
+            .background_color(tauri::window::Color(0, 0, 0, 255))
             .inner_size(MIXER_W, 300.0)
             .resizable(false)
             .decorations(false)
@@ -167,6 +179,10 @@ pub fn toggle_mixer(app: &AppHandle, at: PhysicalPosition<f64>) {
             return;
         };
         round(&w);
+        // Окно сразу «показано», но спрятано от глаз: так страница успевает целиком нарисоваться.
+        READY.store(false, Relaxed);
+        cloak(&w, true);
+        let _ = w.show();
         close_when_left(&w);
     });
 }
@@ -182,8 +198,8 @@ fn close_when_left(w: &WebviewWindow) {
     let mut was_active = false;
     while w.app_handle().get_webview_window("mixer").is_some() {
         std::thread::sleep(Duration::from_millis(40));
-        if !w.is_visible().unwrap_or(false) {
-            continue; // страница ещё загружается
+        if !READY.load(Relaxed) {
+            continue; // страница ещё собирается
         }
         let (mut c, mut r) = (POINT::default(), RECT::default());
         let (active, pressed) = unsafe {
@@ -213,10 +229,27 @@ pub fn fit_mixer(app: &AppHandle, height: f64) {
     let (ww, hh) = (MIXER_W * k, (height * k).min(bottom - top - 2.0 * gap));
     let x = (at.x - ww / 2.0).clamp(left + gap, right - ww - gap);
     let y = if at.y < (top + bottom) / 2.0 { top + gap } else { bottom - hh - gap };
-    let _ = w.set_size(PhysicalSize::new(ww as u32, hh as u32));
-    let _ = w.set_position(PhysicalPosition::new(x as i32, y as i32));
-    if !w.is_visible().unwrap_or(false) {
-        let _ = w.show();
+    // место и размер одним действием, иначе окно дёргается
+    use windows::Win32::UI::WindowsAndMessaging::{SetWindowPos, SWP_NOACTIVATE, SWP_NOZORDER};
+    if let Ok(h) = w.hwnd() {
+        let h = windows::Win32::Foundation::HWND(h.0);
+        let _ = unsafe { SetWindowPos(h, None, x as i32, y as i32, ww as i32, hh as i32, SWP_NOACTIVATE | SWP_NOZORDER) };
+    }
+}
+
+fn cloak(w: &WebviewWindow, on: bool) {
+    use windows::Win32::Graphics::Dwm::*;
+    if let Ok(h) = w.hwnd() {
+        let (h, v) = (windows::Win32::Foundation::HWND(h.0), on as i32);
+        let _ = unsafe { DwmSetWindowAttribute(h, DWMWA_CLOAK, &v as *const _ as _, 4) };
+    }
+}
+
+/// Страница микшера нарисована целиком: показываем.
+pub fn reveal_mixer(app: &AppHandle) {
+    if let Some(w) = app.get_webview_window("mixer") {
+        cloak(&w, false);
         let _ = w.set_focus();
+        READY.store(true, Relaxed);
     }
 }

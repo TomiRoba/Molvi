@@ -614,6 +614,11 @@ fn mixer_fit(app: AppHandle, height: f64) {
 }
 
 #[tauri::command(async)]
+fn mixer_ready(app: AppHandle) {
+    windows_ui::reveal_mixer(&app);
+}
+
+#[tauri::command(async)]
 fn open_main(app: AppHandle) {
     windows_ui::open_main(&app);
 }
@@ -700,7 +705,7 @@ fn main() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             state, set_hotkey, capture_hotkey, set_mic, set_autostart, set_auto_update, copy, forget, pack_download, pack_delete,
-            pack_decline, mixer_state, mixer_set, mixer_default, mixer_icon, mixer_fit, open_main, close_window, quit, check_update, install_update
+            pack_decline, mixer_state, mixer_set, mixer_default, mixer_icon, mixer_fit, mixer_ready, open_main, close_window, quit, check_update, install_update
         ])
         .setup(move |app| {
             let data = app.path().app_data_dir()?;

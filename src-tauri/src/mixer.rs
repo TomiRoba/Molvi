@@ -197,7 +197,23 @@ pub fn set_default(device: &str) -> Result<()> {
 
 /// Значок программы как data:image/png.
 pub fn icon(path: &str) -> Option<String> {
-    com();
+    // Оболочка Windows отдаёт значки ненадёжно, если просить из нескольких потоков или не из STA.
+    static ONE: Mutex<()> = Mutex::new(());
+    let _one = ONE.lock().unwrap();
+    let path = path.to_string();
+    std::thread::spawn(move || {
+        unsafe {
+            let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+        }
+        let r = load_icon(&path);
+        unsafe { CoUninitialize() };
+        r
+    })
+    .join()
+    .ok()?
+}
+
+fn load_icon(path: &str) -> Option<String> {
     unsafe {
         let mut info = SHFILEINFOW::default();
         SHGetFileInfoW(&HSTRING::from(path), FILE_FLAGS_AND_ATTRIBUTES(0), Some(&mut info), size_of::<SHFILEINFOW>() as u32, SHGFI_ICON | SHGFI_LARGEICON);

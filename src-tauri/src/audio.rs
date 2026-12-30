@@ -88,3 +88,30 @@ pub fn capture(mic: Option<&str>, stop: &AtomicBool, mut sink: impl FnMut(&[f32]
         client.Stop()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Секунда с каждого микрофона; звук не сохраняется, считается только громкость.
+    #[test]
+    #[ignore]
+    fn records_from_every_microphone() {
+        for (id, name) in microphones() {
+            let stop = AtomicBool::new(false);
+            let (mut n, mut peak, t) = (0, 0.0f32, std::time::Instant::now());
+            let mut first = None;
+            capture(Some(&id), &stop, |x| {
+                first.get_or_insert(t.elapsed());
+                n += x.len();
+                peak = x.iter().fold(peak, |p, v| p.max(v.abs()));
+                if n >= 16_000 {
+                    stop.store(true, Relaxed);
+                }
+            })
+            .unwrap();
+            println!("{name}: {n} отсчётов за {:?}, первый звук через {first:?}, пик {peak:.4}", t.elapsed());
+            assert!((0.7..1.6).contains(&t.elapsed().as_secs_f32()));
+        }
+    }
+}

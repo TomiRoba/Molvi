@@ -42,6 +42,7 @@ function history() {
     const li = document.createElement('li'), b = document.createElement('button'), d = document.createElement('div')
     const p = document.createElement('p'), s = document.createElement('small'), c = document.createElement('b')
     p.textContent = h.text
+    b.title = h.text
     c.textContent = 'Скопировать'
     s.append(`${when(h.at)}, ${h.lang}  `, c)
     d.append(p, s); b.append(d); li.append(b)

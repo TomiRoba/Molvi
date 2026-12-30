@@ -1,0 +1,8 @@
+/target
+/.tools
+/packs
+*.key
+*.key.pub
+node_modules
+*.log
+/.claude

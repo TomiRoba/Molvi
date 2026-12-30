@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="main.css">
+<header data-tauri-drag-region>
+  <nav id="tabs" role="tablist"><i></i><button role="tab" data-tab="talk" aria-selected="true">Диктовка</button><button role="tab" data-tab="setup" aria-selected="false">Настройки</button></nav>
+  <button class="close" id="close" aria-label="Закрыть окно"><svg viewBox="0 0 12 12"><path d="m2 2 8 8m0-8-8 8"/></svg></button>
+</header>
+<main>
+  <section id="talk">
+    <div class="hero">
+      <svg class="bars" id="mark" aria-hidden="true"></svg>
+      <div class="keys" id="keys"></div>
+      <p id="hint"></p>
+    </div>
+    <p class="notice" id="notice" hidden></p>
+    <div class="upd" id="upd" hidden><span></span><button class="btn solid" id="install">Обновить</button></div>
+    <h2>Последние записи<button id="clear">Очистить</button></h2>
+    <ol id="history"></ol>
+    <p class="none" id="none">Здесь появятся пять последних записей.</p>
+  </section>
+  <section id="setup" hidden>
+    <div class="row"><span>Сочетание клавиш</span><button class="btn" id="hotkey"></button></div>
+    <p class="err" id="hkerr" role="alert"></p>
+    <label class="row"><span>Микрофон</span><select id="mic"></select></label>
+    <label class="row"><span>Запускать вместе с Windows</span><input type="checkbox" role="switch" id="autostart"></label>
+    <label class="row"><span>Обновлять автоматически</span><input type="checkbox" role="switch" id="autoUpdate"></label>
+    <h2>Языки</h2>
+    <p class="lead">Русский, английский и украинский уже есть. Язык определяется сам.</p>
+    <ul id="packs"></ul>
+    <footer><span id="version"></span><button class="btn" id="check">Проверить обновления</button></footer>
+  </section>
+</main>
+<script type="module" src="main.js"></script>
+</html>

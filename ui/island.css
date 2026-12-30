@@ -1,0 +1,25 @@
+html, body { background: transparent; }
+.island { position: absolute; top: 10px; left: 50%; width: var(--w, 132px); height: var(--h, 40px); border-radius: 20px; background: #000; border: 1px solid #ffffff2e; overflow: hidden; transform: translateX(-50%);
+  transition: width .3s var(--out), height .32s var(--out), transform .38s cubic-bezier(.3, 1.25, .4, 1), opacity .2s; }
+.island[data-scene=hidden] { opacity: 0; transform: translate(-50%, -52px) scale(.7); transition: transform .28s var(--move), opacity .22s .06s; }
+.top { position: absolute; inset: 0 0 auto; height: 38px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; transition: opacity .16s; }
+.bars { width: 21px; height: 22px; }
+.time { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--dim); }
+.check { position: absolute; left: 50%; top: 9px; width: 20px; height: 20px; margin-left: -10px; opacity: 0; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.check path { stroke-dasharray: 18; stroke-dashoffset: 18; }
+[data-scene=done] .check { opacity: 1; }
+[data-scene=done] .check path { stroke-dashoffset: 0; transition: stroke-dashoffset .26s .08s var(--out); }
+[data-scene=done] :is(.bars, .time, .word) { opacity: 0; transition: opacity .12s; }
+.word { position: absolute; inset: 0 60px 0 50px; font-size: 15px; font-weight: 600; }
+.word span { position: absolute; inset: 0; display: grid; place-items: center; white-space: nowrap; animation: word-in .2s var(--out); }
+.word .old { opacity: 0; animation: word-out .16s ease-out; }
+@keyframes word-in { from { opacity: 0; transform: translateY(12px); filter: blur(3px); } }
+@keyframes word-out { from { opacity: 1; } to { opacity: 0; transform: translateY(-12px); filter: blur(3px); } }
+.note { position: absolute; inset: 0; padding: 0 18px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; text-align: center; opacity: 0; pointer-events: none; }
+.note p { width: 340px; text-wrap: balance; }
+.acts { display: none; gap: 8px; }
+.island.noted .note { opacity: 1; transition: opacity .2s .1s; }
+.island.noted .top { opacity: 0; }
+[data-scene=done].noted .check { opacity: 0; }
+[data-scene=offer] .note { pointer-events: auto; }
+[data-scene=offer] .acts { display: flex; }

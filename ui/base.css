@@ -1,0 +1,19 @@
+:root {
+  --bg: #000; --line: #ffffff1f; --soft: #ffffff14; --dim: #ffffff99; --fg: #fff;
+  --out: cubic-bezier(.23, 1, .32, 1); --move: cubic-bezier(.77, 0, .175, 1);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--fg); font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", sans-serif; user-select: none; cursor: default; overflow: hidden; }
+button, select { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.bars line { stroke: currentColor; stroke-width: 4; stroke-linecap: round; }
+.btn { height: 32px; padding: 0 14px; border-radius: 16px; background: var(--soft); transition: transform .16s var(--out), background .16s, opacity .16s; white-space: nowrap; }
+.btn:hover { background: #ffffff26; }
+.btn:active { transform: scale(.97); }
+.btn.solid { background: #fff; color: #000; }
+.btn.solid:hover { background: #ffffffd9; }
+.btn:disabled { opacity: .5; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-property: opacity, background, color !important; animation-duration: 1ms !important; } }

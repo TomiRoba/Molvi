@@ -1,0 +1,10 @@
+[package]
+name = "engine"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+tinyasr = { path = "../../vendor/tinyasr" }
+flate2 = "1"
+sha1 = "0.10"

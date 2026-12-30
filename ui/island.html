@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="island.css">
+<div class="island" id="island" data-scene="hidden" aria-live="polite">
+  <div class="top">
+    <svg class="bars" id="bars" aria-hidden="true"></svg>
+    <svg class="check" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5 8.5 15 16 6"/></svg>
+    <div class="word" id="word"></div>
+    <span class="time" id="time">0:00</span>
+  </div>
+  <div class="note"><p id="note"></p><div class="acts" id="acts"><button class="btn" id="no">Не нужно</button><button class="btn solid" id="yes">Скачать</button></div></div>
+</div>
+<script type="module" src="island.js"></script>
+</html>

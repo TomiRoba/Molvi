@@ -1,0 +1,1 @@
+{ "name": "molvi", "private": true, "scripts": { "build": "tauri build", "dev": "tauri dev" }, "devDependencies": { "@tauri-apps/cli": "2.13.1" } }

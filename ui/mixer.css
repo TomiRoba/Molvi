@@ -2,28 +2,31 @@
 @property --p { syntax: "<percentage>"; inherits: true; initial-value: 0%; }
 body { overflow: hidden; }
 body.tall { overflow-y: auto; scrollbar-width: none; }
-#all { padding: 6px 0 12px; }
-.dev { padding: 10px 16px 8px; border-bottom: 1px solid var(--line); }
-.dev h2 { font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 12px; height: 28px; }
-.dev h2 span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dev h2 button { font-weight: 400; color: var(--dim); font-size: 12px; white-space: nowrap; }
-.dev h2 button:hover:enabled { color: #fff; }
-.line { display: grid; grid-template-columns: 32px 1fr 34px; align-items: center; gap: 12px; min-height: 46px; }
-.line small { display: block; font-size: 12px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 1px; }
-.line output { text-align: right; font-variant-numeric: tabular-nums; font-size: 15px; }
-.mute { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; position: relative; transition: transform .16s var(--out), background .16s; }
+#all { padding: 6px 0; }
+.dev { padding: 0 12px; }
+.name { display: flex; align-items: center; gap: 9px; width: 100%; height: 28px; font-size: 12px; color: var(--dim); text-align: left; transition: color .16s; }
+.name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.name i { width: 8px; height: 8px; margin: 0 7px; border-radius: 4px; border: 1.5px solid currentColor; flex: none; transition: background .2s; }
+.name:hover, .name:disabled { color: #fff; }
+.name:disabled i { background: #fff; }
+.line { display: grid; grid-template-columns: 22px 1fr 24px; align-items: center; gap: 9px; height: 28px; }
+.line output { text-align: right; font-variant-numeric: tabular-nums; font-size: 12px; color: var(--dim); }
+.line:hover output { color: #fff; }
+.mute { width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; position: relative; transition: transform .16s var(--out), background .16s; }
 .mute:hover { background: var(--soft); }
 .mute:active { transform: scale(.94); }
-.mute img { width: 22px; height: 22px; filter: grayscale(1); transition: filter .2s, opacity .2s; }
+.mute img { width: 16px; height: 16px; filter: grayscale(1); transition: filter .2s, opacity .2s; }
 .line:hover img { filter: none; }
-.mute svg { width: 20px; fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: opacity .2s; }
-.mute::after { content: ""; position: absolute; left: 4px; top: 15px; width: 24px; height: 2px; border-radius: 1px; background: #fff; box-shadow: 0 0 0 2px #000; transform: rotate(-45deg) scaleX(0); transition: transform .2s var(--out); }
+.mute svg { width: 16px; fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: opacity .2s; }
+.mute::after { content: ""; position: absolute; left: 2px; top: 10px; width: 18px; height: 2px; border-radius: 1px; background: #fff; box-shadow: 0 0 0 2px #000; transform: rotate(-45deg) scaleX(0); transition: transform .2s var(--out); }
 .off .mute::after { transform: rotate(-45deg); }
 .off :is(img, svg) { opacity: .45; }
-.off :is(input, output, small) { opacity: .45; }
+.off :is(input, output) { opacity: .45; }
 input { transition: --p .11s linear; appearance: none; display: block; width: 100%; height: 20px; background: none; margin: 0; }
-input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, #fff var(--p, 0%), #ffffff85 var(--p, 0%) var(--v), #ffffff29 var(--v)); }
-input::-webkit-slider-thumb { appearance: none; width: 8px; height: 18px; margin-top: -7px; border-radius: 4px; background: #fff; transition: transform .16s var(--out); }
+input::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(90deg, #fff var(--p, 0%), #ffffff85 var(--p, 0%) var(--v), #ffffff29 var(--v)); }
+input::-webkit-slider-thumb { appearance: none; width: 6px; height: 14px; margin-top: -5.5px; border-radius: 3px; background: #fff; transition: transform .16s var(--out); }
 input:hover::-webkit-slider-thumb { transform: scaleY(1.12); }
 input:active::-webkit-slider-thumb { transform: scale(1.25, 1.12); }
-footer { display: flex; justify-content: space-between; padding: 12px 16px 0; }
+footer { display: flex; justify-content: space-between; margin: 6px 12px 0; padding-top: 4px; border-top: 1px solid var(--line); }
+footer button { height: 26px; padding: 0 5px; font-size: 12px; color: var(--dim); transition: color .16s; }
+footer button:hover { color: #fff; }

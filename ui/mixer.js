@@ -1,6 +1,7 @@
 const { invoke } = window.__TAURI__.core
 const $ = id => document.getElementById(id)
 const SPEAKER = '<svg viewBox="0 0 20 20"><path d="M3 8v4h3l4 3.5v-11L6 8zM13 7.5a3.5 3.5 0 0 1 0 5M15.3 5a7 7 0 0 1 0 10"/></svg>'
+const NOTE = '<svg viewBox="0 0 20 20"><path d="M5 13.5V9a5 5 0 0 1 10 0v4.5l1.2 1.5H3.8zM8.5 17.2h3"/></svg>'
 const icons = {}
 const waits = []
 const lines = new Map()
@@ -12,10 +13,9 @@ function line(device, app, name) {
   if (l) return l
   const el = document.createElement('div')
   el.className = 'line'
-  el.innerHTML = `<button class="mute">${SPEAKER}</button><div><small></small><input type="range" min="0" max="100"></div><output></output>`
-  const [mute, input, out, small] = ['.mute', 'input', 'output', 'small'].map(s => el.querySelector(s))
-  small.textContent = name
-  if (app === null) small.remove()
+  el.innerHTML = `<button class="mute">${app === '' ? NOTE : SPEAKER}</button><input type="range" min="0" max="100"><output></output>`
+  const [mute, input, out] = ['.mute', 'input', 'output'].map(s => el.querySelector(s))
+  if (app !== null) el.title = name
   mute.setAttribute('aria-label', `Выключить звук: ${name}`)
   input.setAttribute('aria-label', `Громкость: ${name}`)
   if (app) waits.push((icons[app] ??= invoke('mixer_icon', { path: app })).then(src => {
@@ -64,13 +64,14 @@ function box(d) {
   if (!b) {
     b = document.createElement('section')
     b.className = 'dev'
-    b.innerHTML = '<h2><span></span><button></button></h2>'
+    b.innerHTML = '<button class="name"><i></i><span></span></button>'
     b.querySelector('span').textContent = d.name
     b.querySelector('button').onclick = () => invoke('mixer_default', { device: d.id }).then(tick)
     boxes.set(d.id, b)
   }
   const btn = b.querySelector('button')
-  btn.textContent = d.default ? 'Основное' : 'Сделать основным'
+  btn.title = d.default ? 'Звук идёт сюда' : 'Переключить звук сюда'
+  btn.setAttribute('aria-pressed', d.default)
   btn.disabled = d.default
   return b
 }
@@ -90,8 +91,10 @@ async function tick() {
   list.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
   place($('devices'), list.map(d => {
     const b = box(d)
-    const rows = [[line(d.id, null, d.name), d], ...d.apps.map(a => [line(d.id, a.key, a.name), a])]
-    place(b, [b.querySelector('h2'), ...rows.map(([l, x]) => (l.update(x), l.el))])
+    // устройство, на котором ничего не играет, занимает одну строку
+    const used = d.default || d.apps.some(a => a.key)
+    const rows = used ? [[line(d.id, null, d.name), d], ...d.apps.map(a => [line(d.id, a.key, a.name), a])] : []
+    place(b, [b.querySelector('.name'), ...rows.map(([l, x]) => (l.update(x), l.el))])
     return b
   }))
   const h = $('all').offsetHeight

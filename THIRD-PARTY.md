@@ -5,7 +5,7 @@
 Определение речи: Silero VAD, https://github.com/snakers4/silero-vad, MIT, Copyright (c) 2020-present Silero Team.
 Показ окон: Microsoft Edge WebView2.
 
-## adler2 2.0.1 (0BSD OR MIT OR Apache-2.0), anyhow 1.0.105 (MIT OR Apache-2.0), atomic-waker 1.1.2 (Apache-2.0 OR MIT), camino 1.2.6 (MIT OR Apache-2.0), cargo-platform 0.3.5 (MIT OR Apache-2.0), cargo_metadata 0.23.1 (MIT), displaydoc 0.2.7 (MIT OR Apache-2.0), dtoa 1.0.11 (MIT OR Apache-2.0), dyn-clone 1.0.20 (MIT OR Apache-2.0), erased-serde 0.4.12 (MIT OR Apache-2.0), fastrand 2.5.0 (Apache-2.0 OR MIT), itoa 1.0.19 (MIT OR Apache-2.0), once_cell 1.21.4 (MIT OR Apache-2.0), pin-project-lite 0.2.19 (Apache-2.0 OR MIT), proc-macro2 1.0.113 (MIT OR Apache-2.0), quote 1.0.47 (MIT OR Apache-2.0), rustc-hash 2.1.5 (Apache-2.0 OR MIT), semver 1.0.28 (MIT OR Apache-2.0), serde 1.0.230 (MIT OR Apache-2.0), serde-untagged 0.1.9 (MIT OR Apache-2.0), serde_core 1.0.230 (MIT OR Apache-2.0), serde_derive 1.0.230 (MIT OR Apache-2.0), serde_derive_internals 0.29.1 (MIT OR Apache-2.0), serde_json 1.0.157 (MIT OR Apache-2.0), serde_repr 0.1.21 (MIT OR Apache-2.0), servo_arc 0.5.0 (MIT OR Apache-2.0), syn 3.0.12 (MIT OR Apache-2.0), syn 2.0.119 (MIT OR Apache-2.0), thiserror 2.0.27 (MIT OR Apache-2.0), thiserror-impl 2.0.27 (MIT OR Apache-2.0), typeid 1.0.3 (MIT OR Apache-2.0), unicode-ident 1.0.27 ((MIT OR Apache-2.0) AND Unicode-3.0), zmij 1.0.23 (MIT)
+## adler2 2.0.1 (0BSD OR MIT OR Apache-2.0), anyhow 1.0.105 (MIT OR Apache-2.0), atomic-waker 1.1.2 (Apache-2.0 OR MIT), camino 1.2.6 (MIT OR Apache-2.0), cargo-platform 0.3.5 (MIT OR Apache-2.0), cargo_metadata 0.23.1 (MIT), displaydoc 0.2.7 (MIT OR Apache-2.0), dtoa 1.0.11 (MIT OR Apache-2.0), dyn-clone 1.0.20 (MIT OR Apache-2.0), erased-serde 0.4.12 (MIT OR Apache-2.0), fastrand 2.5.0 (Apache-2.0 OR MIT), itoa 1.0.19 (MIT OR Apache-2.0), once_cell 1.21.4 (MIT OR Apache-2.0), pin-project-lite 0.2.19 (Apache-2.0 OR MIT), proc-macro2 1.0.113 (MIT OR Apache-2.0), quote 1.0.47 (MIT OR Apache-2.0), rustc-hash 2.1.5 (Apache-2.0 OR MIT), semver 1.0.28 (MIT OR Apache-2.0), serde 1.0.230 (MIT OR Apache-2.0), serde-untagged 0.1.9 (MIT OR Apache-2.0), serde_core 1.0.230 (MIT OR Apache-2.0), serde_derive 1.0.230 (MIT OR Apache-2.0), serde_derive_internals 0.29.1 (MIT OR Apache-2.0), serde_json 1.0.157 (MIT OR Apache-2.0), serde_repr 0.1.21 (MIT OR Apache-2.0), servo_arc 0.5.0 (MIT OR Apache-2.0), syn 2.0.119 (MIT OR Apache-2.0), syn 3.0.12 (MIT OR Apache-2.0), thiserror 2.0.27 (MIT OR Apache-2.0), thiserror-impl 2.0.27 (MIT OR Apache-2.0), typeid 1.0.3 (MIT OR Apache-2.0), unicode-ident 1.0.27 ((MIT OR Apache-2.0) AND Unicode-3.0), zmij 1.0.23 (MIT)
 
 ```
 Permission is hereby granted, free of charge, to any
@@ -192,7 +192,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-## bitflags 1.3.2 (MIT/Apache-2.0), bitflags 2.13.3 (MIT OR Apache-2.0), glob 0.3.4 (MIT OR Apache-2.0), log 0.4.35 (MIT OR Apache-2.0), regex 1.13.2 (MIT OR Apache-2.0), regex-automata 0.4.19 (MIT OR Apache-2.0), regex-syntax 0.8.12 (MIT OR Apache-2.0)
+## bitflags 2.13.3 (MIT OR Apache-2.0), bitflags 1.3.2 (MIT/Apache-2.0), glob 0.3.4 (MIT OR Apache-2.0), log 0.4.35 (MIT OR Apache-2.0), regex 1.13.2 (MIT OR Apache-2.0), regex-automata 0.4.19 (MIT OR Apache-2.0), regex-syntax 0.8.12 (MIT OR Apache-2.0)
 
 ```
 Copyright (c) 2014 The Rust Project Developers
@@ -2618,7 +2618,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## keyboard-types 0.7.0 (MIT OR Apache-2.0), keyboard-types 0.8.3 (MIT OR Apache-2.0)
+## keyboard-types 0.8.3 (MIT OR Apache-2.0), keyboard-types 0.7.0 (MIT OR Apache-2.0)
 
 ```
 Copyright (c) 2017 Pyfisch
@@ -3352,7 +3352,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## png 0.18.1 (MIT OR Apache-2.0), png 0.17.16 (MIT OR Apache-2.0)
+## png 0.17.16 (MIT OR Apache-2.0), png 0.18.1 (MIT OR Apache-2.0)
 
 ```
 Copyright (c) 2015 nwin
@@ -5097,7 +5097,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## windows 0.62.2 (MIT OR Apache-2.0), windows 0.61.3 (MIT OR Apache-2.0), windows-collections 0.3.2 (MIT OR Apache-2.0), windows-collections 0.2.0 (MIT OR Apache-2.0), windows-core 0.62.2 (MIT OR Apache-2.0), windows-core 0.61.2 (MIT OR Apache-2.0), windows-future 0.2.1 (MIT OR Apache-2.0), windows-future 0.3.2 (MIT OR Apache-2.0), windows-implement 0.60.2 (MIT OR Apache-2.0), windows-interface 0.59.3 (MIT OR Apache-2.0), windows-link 0.2.1 (MIT OR Apache-2.0), windows-link 0.101.0 (MIT OR Apache-2.0), windows-link 0.1.3 (MIT OR Apache-2.0), windows-numerics 0.3.1 (MIT OR Apache-2.0), windows-numerics 0.2.0 (MIT OR Apache-2.0), windows-result 0.4.1 (MIT OR Apache-2.0), windows-result 0.3.4 (MIT OR Apache-2.0), windows-strings 0.5.1 (MIT OR Apache-2.0), windows-strings 0.4.2 (MIT OR Apache-2.0), windows-sys 0.61.2 (MIT OR Apache-2.0), windows-sys 0.101.0 (MIT OR Apache-2.0), windows-sys 0.59.0 (MIT OR Apache-2.0), windows-targets 0.52.6 (MIT OR Apache-2.0), windows-threading 0.2.1 (MIT OR Apache-2.0), windows-threading 0.1.0 (MIT OR Apache-2.0), windows-version 0.1.7 (MIT OR Apache-2.0), windows_x86_64_gnu 0.52.6 (MIT OR Apache-2.0)
+## windows 0.62.2 (MIT OR Apache-2.0), windows 0.61.3 (MIT OR Apache-2.0), windows-collections 0.2.0 (MIT OR Apache-2.0), windows-collections 0.3.2 (MIT OR Apache-2.0), windows-core 0.61.2 (MIT OR Apache-2.0), windows-core 0.62.2 (MIT OR Apache-2.0), windows-future 0.3.2 (MIT OR Apache-2.0), windows-future 0.2.1 (MIT OR Apache-2.0), windows-implement 0.60.2 (MIT OR Apache-2.0), windows-interface 0.59.3 (MIT OR Apache-2.0), windows-link 0.2.1 (MIT OR Apache-2.0), windows-link 0.1.3 (MIT OR Apache-2.0), windows-link 0.101.0 (MIT OR Apache-2.0), windows-numerics 0.2.0 (MIT OR Apache-2.0), windows-numerics 0.3.1 (MIT OR Apache-2.0), windows-result 0.4.1 (MIT OR Apache-2.0), windows-result 0.3.4 (MIT OR Apache-2.0), windows-strings 0.5.1 (MIT OR Apache-2.0), windows-strings 0.4.2 (MIT OR Apache-2.0), windows-sys 0.101.0 (MIT OR Apache-2.0), windows-sys 0.61.2 (MIT OR Apache-2.0), windows-sys 0.59.0 (MIT OR Apache-2.0), windows-targets 0.52.6 (MIT OR Apache-2.0), windows-threading 0.2.1 (MIT OR Apache-2.0), windows-threading 0.1.0 (MIT OR Apache-2.0), windows-version 0.1.7 (MIT OR Apache-2.0), windows_x86_64_gnu 0.52.6 (MIT OR Apache-2.0)
 
 ```
 MIT License

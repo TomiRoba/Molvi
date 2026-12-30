@@ -8,7 +8,7 @@ use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent}
 use tauri::{App, AppHandle, LogicalSize, Manager, PhysicalPosition, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
 const ISLAND: (f64, f64) = (480.0, 170.0);
-const MIXER_W: f64 = 380.0;
+const MIXER_W: f64 = 264.0;
 
 /// Первые три отключает сам Tauri. Последнее нужно, чтобы страница рисовалась и в спрятанном окне.
 /// У всех окон должно быть одинаково: у них общая папка WebView2.

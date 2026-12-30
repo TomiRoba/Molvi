@@ -8,6 +8,8 @@ use std::sync::{Arc, Mutex};
 pub use tinyasr::{Event, Models, Options, Session, Transcription, Word};
 
 pub const RATE: usize = 16_000;
+/// Языки из коробки. Основная модель знает ещё украинский, но мы его не выбираем.
+pub const BUILT_IN: [&str; 2] = ["ru", "en"];
 /// Язык вне установленных предлагаем скачать только при уверенном ответе на достаточно длинной речи.
 const OFFER_P: f32 = 0.85;
 const OFFER_SPEECH: usize = RATE * 2;
@@ -72,6 +74,11 @@ impl Engine {
         packs::PACKS.iter().filter(|p| pack_file(&self.packs_dir, p).exists()).collect()
     }
 
+    /// Языки, из которых выбираем: свои и скачанные.
+    pub fn langs(&self) -> Vec<&'static str> {
+        BUILT_IN.iter().chain(self.installed().into_iter().flat_map(|p| p.langs)).copied().collect()
+    }
+
     /// Кто говорит: язык среди установленных. `None`, если речи нет.
     /// `last` выручает на коротких фразах, где ответ неуверенный.
     pub fn hear(&self, audio: &[f32], last: &str) -> Option<Heard> {
@@ -79,16 +86,14 @@ impl Engine {
         if speech.is_empty() {
             return None;
         }
-        let mut codes: Vec<&str> = self.main.langs();
-        for p in self.installed() {
-            codes.extend(p.langs);
-        }
+        let codes = self.langs();
         let probs = self.lid.predict_parallel(&speech, tinyasr::lid::Mode::Fast);
         let known = self.lid.restrict(&probs, &codes);
         let known = self.lid.top(&known, 200);
         let has = |c: &str| codes.iter().any(|k| base(k) == base(c));
         let (mut lang, mut p) = known.iter().find(|(c, _)| has(c)).map(|(c, p)| (c.to_string(), *p))?;
-        if p < 0.7 && has(last) {
+        let last = if has(last) { last } else { BUILT_IN[0] };
+        if p < 0.7 {
             if let Some((c, q)) = known.iter().find(|(c, _)| base(c) == base(last)) {
                 if *q > 0.2 {
                     (lang, p) = (c.to_string(), *q);
@@ -105,7 +110,7 @@ impl Engine {
     }
 
     pub fn models_for(&self, lang: &str) -> Result<Arc<Models>, String> {
-        if self.main.langs().iter().any(|c| base(c) == base(lang)) {
+        if BUILT_IN.contains(&base(lang)) {
             return Ok(self.main.clone());
         }
         let pack = self.installed().into_iter().find(|p| p.langs.contains(&base(lang))).ok_or("нет модели языка")?;
@@ -215,6 +220,17 @@ mod tests {
         let d = std::env::temp_dir().join("molvi-test-pack");
         assert!(install_pack(&d, &packs::PACKS[0], b"junk").is_err());
         assert!(!pack_file(&d, &packs::PACKS[0]).exists());
+    }
+
+    #[test]
+    fn only_russian_and_english_out_of_the_box() {
+        let models = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../models");
+        let e = Engine::load(&models, Path::new("no-packs")).unwrap();
+        assert_eq!(e.langs(), ["ru", "en"]);
+        assert!(BUILT_IN.iter().all(|l| e.main.langs().contains(l)));
+        assert!(packs::PACKS.iter().all(|p| !p.langs.contains(&"uk")));
+        // язык, запомненный прошлой версией, больше не подходит: вызывающий вернётся к русскому
+        assert!(e.models_for("uk").is_err() && e.models_for("ru").is_ok());
     }
 
     #[test]

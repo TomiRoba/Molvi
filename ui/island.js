@@ -1,4 +1,5 @@
 import { bars } from './bars.js'
+import { queue } from './words.js'
 const { listen } = window.__TAURI__.event
 const { invoke } = window.__TAURI__.core
 const $ = id => document.getElementById(id)
@@ -15,42 +16,31 @@ function note(text) {
   size(long || scene === 'offer' ? 376 : 270, scene === 'offer' ? 128 : long ? 66 : 44)
 }
 
-// Показываем одно слово. Распознанное приходит порциями, поэтому слова идут через очередь:
-// в спокойном темпе по одному, а если речь быстрая, чаще, чтобы не отставать.
+// Показываем одно слово. Темп задаёт очередь в words.js.
 const meter = document.createElement('canvas').getContext('2d')
-let heard = [], shown = 0, next = 0
+let at = -1
 const clean = w => w.replace(/[.,!?…:;]+$/, '') || w
+const line = queue((w, i) => word(clean(w), i))
 
-function word(w) {
+function word(w, i = -1) {
+  const same = i >= 0 && i === at
+  at = i
   for (const o of box.querySelectorAll('.old')) o.remove()
   const prev = box.lastElementChild
-  if (prev) prev.className = 'old'
-  if (!w) return prev?.remove()
-  const s = document.createElement('span')
-  s.textContent = w
-  box.append(s)
+  // слово уточнилось: меняем буквы на месте, без анимации
+  if (same && prev) {
+    if (prev.textContent === w) return
+    prev.textContent = w
+  } else {
+    if (prev) prev.className = 'old'
+    if (!w) return prev?.remove()
+    const s = document.createElement('span')
+    s.textContent = w
+    box.append(s)
+  }
   meter.font = getComputedStyle(box).font
   // ширина ступенями, чтобы островок не дрожал на каждом слове
   size(Math.min(440, Math.max(180, Math.ceil((meter.measureText(w).width + 126) / 28) * 28)), 40)
-}
-
-function pump() {
-  next = 0
-  if (scene !== 'listen' || shown >= heard.length) return
-  if (heard.length - shown > 6) shown = heard.length - 3
-  word(clean(heard[shown++]))
-  next = setTimeout(pump, Math.max(150, 640 / (heard.length - shown + 1)))
-}
-
-function words(text) {
-  heard = text ? text.split(/\s+/) : []
-  if (shown >= heard.length && heard.length) {
-    // последнее слово уточнилось: меняем на месте
-    shown = heard.length
-    const s = box.querySelector('span:not(.old)')
-    if (s && s.textContent !== clean(heard[shown - 1])) word(clean(heard[shown - 1]))
-  }
-  if (!next) pump()
 }
 
 function tick() {
@@ -60,11 +50,11 @@ function tick() {
 
 listen('scene', ({ payload: { name, text } }) => {
   if (name === 'listen' && scene !== 'listen') {
-    box.replaceChildren(); heard = []; shown = 0; clearTimeout(next); next = 0
+    box.replaceChildren(); line.reset(); at = -1
     size(132, 40)
     t0 = performance.now(); tick()
     clearInterval(timer); timer = setInterval(tick, 250)
-  } else if (name !== 'listen') clearInterval(timer)
+  } else if (name !== 'listen') { clearInterval(timer); line.reset() }
   scene = name
   el.dataset.scene = name
   mark.mode(name === 'listen' ? 'listen' : name === 'think' ? 'think' : 'rest')
@@ -78,7 +68,7 @@ listen('scene', ({ payload: { name, text } }) => {
   else note('')
   if (name === 'done' && !el.classList.contains('noted')) { word(''); size(72, 40) }
 })
-listen('text', e => { if (scene === 'listen') words(e.payload) })
+listen('text', e => { if (scene === 'listen') line.push(e.payload) })
 listen('level', e => mark.level(e.payload))
 listen('pack', e => { if (scene === 'download') $('note').textContent = $('note').textContent.replace(/\d+%$/, e.payload.pct + '%') })
 $('yes').onclick = () => offer && invoke('pack_download', { id: offer.pack }).catch(() => {})

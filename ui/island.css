@@ -11,10 +11,10 @@ html, body { background: transparent; }
 [data-scene=done] .check path { stroke-dashoffset: 0; transition: stroke-dashoffset .26s .08s var(--out); }
 [data-scene=done] :is(.bars, .time, .word) { opacity: 0; transition: opacity .12s; }
 .word { position: absolute; inset: 0 60px 0 50px; font-size: 15px; font-weight: 600; }
-.word span { position: absolute; inset: 0; display: grid; place-items: center; white-space: nowrap; animation: word-in .2s var(--out); }
-.word .old { opacity: 0; animation: word-out .16s ease-out; }
-@keyframes word-in { from { opacity: 0; transform: translateY(12px); filter: blur(3px); } }
-@keyframes word-out { from { opacity: 1; } to { opacity: 0; transform: translateY(-12px); filter: blur(3px); } }
+.word span { position: absolute; inset: 0; display: grid; place-items: center; white-space: nowrap; animation: word-in .11s var(--out); }
+.word .old { opacity: 0; animation: word-out .08s ease-out; }
+@keyframes word-in { from { opacity: 0; transform: translateY(8px); filter: blur(2px); } }
+@keyframes word-out { from { opacity: 1; } to { opacity: 0; transform: translateY(-8px); filter: blur(2px); } }
 .note { position: absolute; inset: 0; padding: 0 18px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; text-align: center; opacity: 0; pointer-events: none; }
 .note p { width: 340px; text-wrap: balance; }
 .acts { display: none; gap: 8px; }

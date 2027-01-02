@@ -26,6 +26,7 @@ async function refresh() {
   if (!waiting) $('hotkey').textContent = pretty(st.hotkey).join(' + ')
   $('mic').replaceChildren(new Option('Как в Windows', ''), ...st.mics.map(([id, n]) => new Option(n, id)))
   $('mic').value = st.mics.some(m => m[0] === st.mic) ? st.mic : ''
+  for (const r of $('place').querySelectorAll('input')) r.checked = r.value === st.place
   $('autostart').checked = st.autostart
   $('autoUpdate').checked = st.autoUpdate
   $('version').textContent = `${st.name} ${st.version}`
@@ -85,6 +86,7 @@ $('tabs').onclick = e => {
 $('close').onclick = () => invoke('close_window')
 $('clear').onclick = () => invoke('forget', { id: null })
 $('mic').onchange = e => invoke('set_mic', { id: e.target.value || null })
+$('place').onchange = e => invoke('set_place', { place: e.target.value })
 $('autostart').onchange = e => invoke('set_autostart', { on: e.target.checked }).catch(() => refresh())
 $('autoUpdate').onchange = e => invoke('set_auto_update', { on: e.target.checked })
 $('install').onclick = async e => {

@@ -1,7 +1,10 @@
 html, body { background: transparent; }
-.island { position: absolute; top: 10px; left: 50%; width: var(--w, 132px); height: var(--h, 40px); border-radius: 20px; background: #000; border: 1px solid #ffffff2e; overflow: hidden; transform: translateX(-50%);
+.island { --x: -50%; --away: -52px; position: absolute; top: 10px; left: 50%; width: var(--w, 132px); height: var(--h, 40px); border-radius: 20px; background: #000; border: 1px solid #ffffff2e; overflow: hidden; transform: translateX(var(--x));
   transition: width .3s var(--out), height .32s var(--out), transform .38s cubic-bezier(.3, 1.25, .4, 1), opacity .2s; }
-.island[data-scene=hidden] { opacity: 0; transform: translate(-50%, -52px) scale(.7); transition: transform .28s var(--move), opacity .22s .06s; }
+.island[data-scene=hidden] { opacity: 0; transform: translate(var(--x), var(--away)) scale(.7); transition: transform .28s var(--move), opacity .22s .06s; }
+.island[data-at^=bottom] { top: auto; bottom: 10px; --away: 52px; }
+.island[data-at$=left] { left: 10px; --x: 0px; }
+.island[data-at$=right] { left: auto; right: 10px; --x: 0px; }
 .top { position: absolute; inset: 0 0 auto; height: 38px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; transition: opacity .16s; }
 .bars { width: 21px; height: 22px; }
 .time { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--dim); }

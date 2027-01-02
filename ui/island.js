@@ -48,6 +48,14 @@ function tick() {
   $('time').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 }
 
+listen('place', e => {
+  if (el.dataset.at === e.payload) return
+  // на новое место встаём сразу, без перелёта через окно
+  el.style.transition = 'none'
+  el.dataset.at = e.payload
+  el.offsetWidth
+  el.style.transition = ''
+})
 listen('scene', ({ payload: { name, text } }) => {
   if (name === 'listen' && scene !== 'listen') {
     box.replaceChildren(); line.reset(); at = -1

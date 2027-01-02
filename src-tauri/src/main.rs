@@ -34,13 +34,15 @@ struct Settings {
     mic: Option<String>,
     auto_update: bool,
     last_lang: String,
+    /// Место островка, одно из `windows_ui::PLACES`.
+    place: String,
     /// Языки, для которых просили больше не предлагать модель.
     declined: Vec<String>,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Settings { hotkey: HOTKEY.into(), mic: None, auto_update: true, last_lang: "ru".into(), declined: vec![] }
+        Settings { hotkey: HOTKEY.into(), mic: None, auto_update: true, last_lang: "ru".into(), place: windows_ui::PLACES[0].into(), declined: vec![] }
     }
 }
 
@@ -451,7 +453,7 @@ fn state(app: AppHandle, core: State<Core>) -> Value {
     json!({
         "name": name, "version": app.package_info().version.to_string(),
         "hotkey": s.hotkey, "active": *core.active.lock().unwrap(), "handy": sys::handy_running(),
-        "mic": s.mic, "mics": audio::microphones(), "autostart": sys::autostart(name), "autoUpdate": s.auto_update,
+        "mic": s.mic, "mics": audio::microphones(), "autostart": sys::autostart(name), "autoUpdate": s.auto_update, "place": s.place,
         "update": *core.update.lock().unwrap(), "history": *core.history.lock().unwrap(), "packs": packs,
     })
 }
@@ -492,6 +494,18 @@ fn set_autostart(app: AppHandle, on: bool) -> Res<()> {
 #[tauri::command(async)]
 fn set_auto_update(core: State<Core>, on: bool) {
     core.edit(|s| s.auto_update = on);
+}
+
+/// Сохраняет место островка и на секунду показывает его там.
+#[tauri::command(async)]
+fn set_place(app: AppHandle, core: State<Core>, place: String) {
+    if !windows_ui::PLACES.contains(&place.as_str()) {
+        return;
+    }
+    core.edit(|s| s.place = place);
+    if matches!(*core.phase.lock().unwrap(), Phase::Idle) {
+        say(&app, "empty", "Островок теперь здесь", 1300);
+    }
 }
 
 #[tauri::command(async)]
@@ -704,7 +718,7 @@ fn main() {
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
-            state, set_hotkey, capture_hotkey, set_mic, set_autostart, set_auto_update, copy, forget, pack_download, pack_delete,
+            state, set_hotkey, capture_hotkey, set_mic, set_autostart, set_auto_update, set_place, copy, forget, pack_download, pack_delete,
             pack_decline, mixer_state, mixer_set, mixer_default, mixer_icon, mixer_fit, mixer_ready, open_main, close_window, quit, check_update, install_update
         ])
         .setup(move |app| {
@@ -751,6 +765,20 @@ fn main() {
                         let _ = w.eval("document.getElementById('close').click()");
                         std::thread::sleep(Duration::from_millis(700));
                         eprintln!("round {round}: opened {title:?}, closed {}", h.get_webview_window("main").is_none());
+                    }
+                });
+            }
+            #[cfg(feature = "testwav")]
+            if std::env::var("MOLVI_TEST_PLACE").is_ok() {
+                let h = app.handle().clone();
+                std::thread::spawn(move || {
+                    std::thread::sleep(Duration::from_secs(2));
+                    for p in windows_ui::PLACES {
+                        set_place(h.clone(), h.state(), p.into());
+                        std::thread::sleep(Duration::from_millis(900));
+                        let w = h.get_webview_window("island").unwrap();
+                        let _ = w.eval("document.title=JSON.stringify(document.getElementById('island').getBoundingClientRect())+document.getElementById('island').dataset.at");
+                        eprintln!("{p}: {:?} {:?} {:?}", w.outer_position(), w.outer_size(), w.is_visible());
                     }
                 });
             }

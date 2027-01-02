@@ -5,9 +5,11 @@ use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{App, AppHandle, LogicalSize, Manager, PhysicalPosition, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use tauri::{App, AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
 const ISLAND: (f64, f64) = (480.0, 170.0);
+/// Где может стоять островок; первое место обычное.
+pub const PLACES: [&str; 6] = ["top", "top-left", "top-right", "bottom", "bottom-left", "bottom-right"];
 const MIXER_W: f64 = 264.0;
 
 /// Первые три отключает сам Tauri. Последнее нужно, чтобы страница рисовалась и в спрятанном окне.
@@ -134,15 +136,19 @@ fn island_in(app: &App, data: PathBuf) -> tauri::Result<()> {
     w.set_ignore_cursor_events(true)
 }
 
-/// Островок появляется сверху на том экране, где мышь. `buttons`: можно ли по нему нажимать.
+/// Островок появляется на том экране, где мышь, в выбранном месте. `buttons`: можно ли по нему нажимать.
 pub fn show_island(app: &AppHandle, buttons: bool) {
     let Some(w) = app.get_webview_window("island") else { return };
     let at = app.cursor_position().unwrap_or_default();
+    let place = app.state::<crate::Core>().settings.lock().unwrap().place.clone();
+    let _ = app.emit_to("island", "place", &place);
     if let Some(m) = app.monitor_from_point(at.x, at.y).ok().flatten().or(app.primary_monitor().ok().flatten()) {
         let (a, k) = (m.work_area(), m.scale_factor());
         let _ = w.set_size(LogicalSize::new(ISLAND.0, ISLAND.1));
-        let x = a.position.x as f64 + (a.size.width as f64 - ISLAND.0 * k) / 2.0;
-        let _ = w.set_position(PhysicalPosition::new(x as i32, a.position.y));
+        let (free_x, free_y) = (a.size.width as f64 - ISLAND.0 * k, a.size.height as f64 - ISLAND.1 * k);
+        let x = free_x * if place.ends_with("left") { 0.0 } else if place.ends_with("right") { 1.0 } else { 0.5 };
+        let y = if place.starts_with("bottom") { free_y } else { 0.0 };
+        let _ = w.set_position(PhysicalPosition::new(a.position.x + x as i32, a.position.y + y as i32));
     }
     let _ = w.set_ignore_cursor_events(!buttons);
     let _ = w.show();

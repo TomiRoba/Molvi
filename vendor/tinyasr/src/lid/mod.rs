@@ -90,7 +90,7 @@ pub struct Model {
 // VAD_MIN_SPEECH: dropped (a click, a cough); each kept with VAD_PAD around it (tinylid hears a word's edges).
 const VAD_ON: f32 = 0.5;
 const VAD_OFF: f32 = 0.35;
-const VAD_MIN_SPEECH: usize = SAMPLE_RATE as usize / 4; // 250 ms
+const VAD_MIN_SPEECH: usize = SAMPLE_RATE as usize / 11; // ~90 ms (Molvi: was 250, which lost short words like "да")
 const VAD_MIN_SILENCE: usize = SAMPLE_RATE as usize / 10; // 100 ms
 const VAD_PAD: usize = SAMPLE_RATE as usize / 5; // 200 ms
 

@@ -24,6 +24,15 @@
     <div class="row"><span>Сочетание клавиш</span><button class="btn" id="hotkey"></button></div>
     <p class="err" id="hkerr" role="alert"></p>
     <label class="row"><span>Микрофон</span><select id="mic"></select></label>
+    <div class="row tall"><span>Место островка</span>
+      <div class="screen" id="place" role="radiogroup" aria-label="Место островка">
+        <label title="Сверху слева"><input type="radio" name="place" value="top-left" aria-label="Сверху слева"><i></i></label>
+        <label title="Сверху"><input type="radio" name="place" value="top" aria-label="Сверху"><i></i></label>
+        <label title="Сверху справа"><input type="radio" name="place" value="top-right" aria-label="Сверху справа"><i></i></label>
+        <label title="Снизу слева"><input type="radio" name="place" value="bottom-left" aria-label="Снизу слева"><i></i></label>
+        <label title="Снизу"><input type="radio" name="place" value="bottom" aria-label="Снизу"><i></i></label>
+        <label title="Снизу справа"><input type="radio" name="place" value="bottom-right" aria-label="Снизу справа"><i></i></label>
+      </div></div>
     <label class="row"><span>Запускать вместе с Windows</span><input type="checkbox" role="switch" id="autostart"></label>
     <label class="row"><span>Обновлять автоматически</span><input type="checkbox" role="switch" id="autoUpdate"></label>
     <h2>Языки</h2>

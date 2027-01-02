@@ -5,7 +5,7 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-pub use tinyasr::{Event, Models, Options, Session, Transcription, Word};
+pub use tinyasr::{DEFAULT_BEAM, Event, Models, Options, Session, Transcription, Word};
 
 pub const RATE: usize = 16_000;
 /// Языки из коробки. Основная модель знает ещё украинский, но мы его не выбираем.
@@ -128,15 +128,68 @@ impl Engine {
     /// Точный проход по всей записи.
     pub fn transcribe(&self, audio: &[f32], lang: &str) -> Result<String, String> {
         let m = self.models_for(lang)?;
-        let mut t = Transcription::new(&m, lang, tinyasr::DEFAULT_BEAM)?;
-        t.push(audio);
-        t.finish();
-        let mut out = String::new();
-        for piece in t {
-            join(&mut out, &piece);
+        let text = pass(&m, lang, audio, DEFAULT_BEAM)?;
+        if !text.is_empty() {
+            return Ok(text);
         }
-        Ok(out.trim().to_string())
+        // На одном коротком слове модель часто молчит. Чистая тишина вокруг и ровная громкость это лечат.
+        let Some(word) = lone_word(audio) else { return Ok(text) };
+        let farther = [vec![0.0; RATE / 5], word.clone()].concat();
+        for (x, beam) in [(&word, DEFAULT_BEAM), (&word, 1), (&farther, DEFAULT_BEAM)] {
+            let text = pass(&m, lang, x, beam)?;
+            if !text.is_empty() {
+                // дважды слово за такое время не произнести: это «Да, да...» вместо протяжного «да»
+                return Ok(if word.len() < RATE * 13 / 10 { once(&text) } else { text });
+            }
+        }
+        Ok(String::new())
     }
+}
+
+fn pass(m: &Models, lang: &str, audio: &[f32], beam: usize) -> Result<String, String> {
+    let mut t = Transcription::new(m, lang, beam)?;
+    t.push(audio);
+    t.finish();
+    let mut out = String::new();
+    for piece in t {
+        join(&mut out, &piece);
+    }
+    Ok(out.trim().to_string())
+}
+
+/// «Да, да...» -> «Да.»
+fn once(text: &str) -> String {
+    let bare = |w: &str| w.trim_matches(|c: char| !c.is_alphanumeric()).to_lowercase();
+    let mut words = text.split_whitespace();
+    let first = words.next().unwrap_or_default();
+    let mut rest = words.peekable();
+    if rest.peek().is_none() || rest.any(|w| bare(w) != bare(first)) {
+        return text.into();
+    }
+    format!("{}.", first.trim_end_matches(|c: char| !c.is_alphanumeric()))
+}
+
+/// Короткая фраза без окружающего шума: вырезана по громкости, выровнена и обложена тишиной.
+/// `None`, если звучит дольше трёх секунд: это уже не одно слово.
+fn lone_word(audio: &[f32]) -> Option<Vec<f32>> {
+    const F: usize = RATE / 50;
+    let loud: Vec<f32> = audio.chunks(F).map(|c| (c.iter().map(|v| v * v).sum::<f32>() / c.len() as f32).sqrt()).collect();
+    let top = loud.iter().copied().fold(0.0, f32::max);
+    let mut sorted = loud.clone();
+    sorted.sort_by(f32::total_cmp);
+    let floor = *sorted.get(sorted.len() / 5)?;
+    let edge = (floor * 3.0).clamp(top * 0.04, top * 0.25);
+    let from = loud.iter().position(|v| *v > edge)?.saturating_sub(2) * F;
+    let to = ((loud.iter().rposition(|v| *v > edge)? + 3) * F).min(audio.len());
+    if to - from > RATE * 3 {
+        return None;
+    }
+    let word = &audio[from..to];
+    let peak = word.iter().fold(0.0f32, |p, v| p.max(v.abs()));
+    let mut out = vec![0.0; RATE * 3 / 10];
+    out.extend(word.iter().map(|v| v * 0.7 / peak));
+    out.resize(out.len() + RATE / 2, 0.0);
+    Some(out)
 }
 
 pub fn join(out: &mut String, words: &[Word]) {
@@ -213,6 +266,23 @@ mod tests {
         assert_eq!(l.text(), "Привет мир");
         l.apply(&[Event::Commit(vec![w("Привет,", false), w("мир.", false)]), Event::Partial { open: vec![], tail: vec![] }]);
         assert_eq!(l.text(), "Привет, мир.");
+    }
+
+    #[test]
+    fn repeated_word_is_written_once() {
+        assert_eq!(once("Да, да..."), "Да.");
+        assert_eq!(once("Привет!"), "Привет!");
+        assert_eq!(once("Да, нет."), "Да, нет.");
+    }
+
+    #[test]
+    fn lone_word_is_cut_out_and_silence_is_not_a_word() {
+        let mut x = vec![0.001; RATE * 2];
+        x[RATE..RATE + RATE / 2].iter_mut().enumerate().for_each(|(i, v)| *v = if i % 20 < 10 { 0.1 } else { -0.1 });
+        let w = lone_word(&x).unwrap();
+        assert!((RATE * 13 / 10..RATE * 15 / 10).contains(&w.len()));
+        assert!((w.iter().copied().fold(0.0, f32::max) - 0.7).abs() < 0.01);
+        assert!(lone_word(&[]).is_none() && lone_word(&[0.0; 16000]).is_none());
     }
 
     #[test]
